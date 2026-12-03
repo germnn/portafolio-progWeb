@@ -1,8 +1,8 @@
 <template>
     <v-card>
-        <v-card-title>Titulo de Formulario</v-card-title>
+        <v-card-title>{{ titulo }}</v-card-title>
         <v-card-text>
-            <v-form ref="fornRef" @submit.prevent="">
+            <v-form ref="formRef" @submit.prevent="guardarFormulario">
                 <v-text-field
                     v-model="form.title"
                     label="Titulo"
@@ -38,15 +38,14 @@
                 <v-btn
                     class="mr-2"
                     variant="outlined"
-                    @click=""
+                    @click="emit('cancelar')"
                 >
                     Cancelar
                 </v-btn>
                 <v-btn
                     color="primary"
                     type="submit"
-                    loading=""
-
+                    :loading="cargando"
                 >
                     {{ textoBoton }}
                 </v-btn>
@@ -70,7 +69,7 @@ const props = withDefaults(
         titulo: string;
         textoBoton: string;
         cargando: boolean;
-        valores: ProductoFormulario | null;
+        valores?: ProductoFormulario | null;
     }>(), {
         textoBoton: "Guardar",
         cargando: false,
@@ -78,6 +77,11 @@ const props = withDefaults(
     }
 )
 
+const emit = defineEmits<{ //avisar del hijo al padre que se va hacer algo
+    guardar: [datos: ProductoFormulario] // viene de la const form de abajo
+    cancelar: []
+    
+}>()
 
 const formRef = ref();
 
@@ -114,6 +118,18 @@ watch(
     }
 
 )
+
+async function guardarFormulario(){
+    const {valid} = await formRef.value.validate()
+    if(!valid){
+        return
+    }
+
+    // Emitir funcion guardar(parametro) -> decirle del hijo al padre
+    emit("guardar", {...form}) //enviando cada una de las unidades con la destructuracion???????????
+    
+
+}
 
 </script>
 
