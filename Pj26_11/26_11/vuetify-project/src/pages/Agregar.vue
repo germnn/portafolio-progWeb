@@ -12,17 +12,17 @@
     </v-container>
 
     <v-snackbar
-        v-model="snackbar"
-        :color="snackbarColor"
-        :timeout="snackbarTimeout"
+        v-model="snackbar.show"
+        :color="snackbar.color"
+        :timeout="3000"
     >
-        {{ snackbarTexto }}
+        {{  snackbar.text}}
     </v-snackbar>
 </template>
 
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { reactive } from 'vue';
 import {useRouter} from "vue-router"
 import { useProductosStore } from '@/stores/Productos';
 import Formulario from '@/components/Formulario.vue';
@@ -33,16 +33,11 @@ const router = useRouter()
 
 const store = useProductosStore()
 
-const snackbar = ref(false)
-const snackbarColor = ref("")
-const snackbarTexto = ref("")
-const snackbarTimeout = ref(3000)
-
-function mostrarMensaje(texto: string, color: string){
-    snackbarTexto.value = texto
-    snackbarColor.value = color
-    snackbar.value = true
-}
+const snackbar = reactive({
+    show: false,
+    color: "success",
+    text: ""
+})
 
 async function guardarProducto(datos: ProductoFormulario){
     await store.agregarProducto({
@@ -50,11 +45,18 @@ async function guardarProducto(datos: ProductoFormulario){
         //datos
         onComplete: (res) => {
             // Mensaje exito
-            mostrarMensaje("Producto agregado correctamente", "success")
+            snackbar.text = "Producto guardado con exito"
+            snackbar.color = "success"
+            snackbar.show = true
+            setTimeout(() =>{
+                regresar()
+            }, 1000)
         },
         onError: (error) => {
             // Mensaje error
-            mostrarMensaje("No se pudo agregar el producto", "error")
+            snackbar.text = "Error al guardar el producto"
+            snackbar.color = "error"
+            snackbar.show = true
         }
 
     })

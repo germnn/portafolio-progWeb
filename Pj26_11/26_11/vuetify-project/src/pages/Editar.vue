@@ -6,7 +6,7 @@
             titulo="Editar producto"
             texto-boton="Guardar"
             :cargando="store.cargando"
-            valores=""
+            :valores="valoresFormulario"
             @guardar="guardarProducto"
             @cancelar="regresar"
         />
@@ -32,7 +32,7 @@ import type { ProductoFormulario } from '@/interfaces/Producto';
 const router = useRouter()
 const store = useProductosStore()
 const route = useRoute()
-const id = route.params.id
+const id = Number(route.params.id)
 
 const snackbar = reactive({
     show: false,
@@ -40,9 +40,23 @@ const snackbar = reactive({
     text: ""
 })
 
+const valoresFormulario = computed<ProductoFormulario | null>(() => {
+    if(!store.producto){
+        return null
+    }
+    return{
+        title: store.producto.title,
+        price: store.producto.price,
+        stock: store.producto.stock,
+        description: store.producto.description,
+        thumbnail: store.producto.thumbnail,
+        category: store.producto.category
+    }
+})
+
 async function guardarProducto(datos: ProductoFormulario){
     await store.editarProducto({
-        id: 
+        id,
         datos: datos,
         //datos
         onComplete: (res) => {
@@ -62,14 +76,15 @@ async function guardarProducto(datos: ProductoFormulario){
         }
 
     })
-
-
 }
 
 function regresar(){
     router.push("/gestor")
 }
 
+onMounted(() =>{
+    store.obtenerProducto({id})
+})
 </script>
 
 
